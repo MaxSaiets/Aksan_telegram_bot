@@ -61,6 +61,15 @@ class Settings(BaseSettings):
     # РџСѓР±Р»С–С‡РЅРёР№ YML-РµРєСЃРїРѕСЂС‚ (SalesDrive в†’ Р†РЅС‚РµРіСЂР°С†С–С— в†’ YML в†’ РїСѓР±Р»С–С‡РЅРµ РїРѕСЃРёР»Р°РЅРЅСЏ)
     SALESDRIVE_YML_URL: str = Field(default="")
 
+    # Daily "new products" report to the content group (polling process).
+    # Feed URLs carry SalesDrive public keys: keep them in .env only (repo is public).
+    NEW_PRODUCTS_ENABLED: bool = Field(default=True)
+    NEW_PRODUCTS_RETAIL_YML_URL: str = Field(default="")
+    NEW_PRODUCTS_OPT_YML_URL: str = Field(default="")
+    # Optional fixed target; otherwise set from the group with /newskus_here
+    NEW_PRODUCTS_CHAT_ID: str = Field(default="")
+    NEW_PRODUCTS_REPORT_TIME: str = Field(default="16:55")  # HH:MM, Europe/Kyiv
+
     # в”Ђв”Ђ Rozetka в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
     # API-РєР»СЋС‡ РїСЂРѕРґР°РІС†СЏ (Rozetka Seller в†’ РќР°Р»Р°С€С‚СѓРІР°РЅРЅСЏ в†’ API в†’ Р—РіРµРЅРµСЂСѓРІР°С‚Рё РєР»СЋС‡)
     ROZETKA_API_KEY: str = Field(default="MOCK_ROZETKA_KEY")

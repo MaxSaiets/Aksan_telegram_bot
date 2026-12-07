@@ -23,6 +23,7 @@ from aiogram.types import Update
 from config import settings
 from app.database.client import db_client
 from app.database.photo_library_repo import photo_library_repo
+from app.telegram.group_router import router as group_router
 from app.telegram.router import router as telegram_router
 from app.utils.logger import get_logger
 
@@ -39,6 +40,7 @@ def _make_storage():
 
 bot = Bot(token=settings.TELEGRAM_BOT_TOKEN)
 dp = Dispatcher(storage=_make_storage())
+dp.include_router(group_router)  # before the private router's catch-all
 dp.include_router(telegram_router)
 
 

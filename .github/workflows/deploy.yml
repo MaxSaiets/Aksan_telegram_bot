@@ -11,6 +11,9 @@ jobs:
     runs-on: self-hosted
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      NEW_PRODUCTS_RETAIL_YML_URL: ${{ secrets.NEW_PRODUCTS_RETAIL_YML_URL }}
+      NEW_PRODUCTS_OPT_YML_URL: ${{ secrets.NEW_PRODUCTS_OPT_YML_URL }}
+      NEW_PRODUCTS_CHAT_ID: ${{ secrets.NEW_PRODUCTS_CHAT_ID }}
 
     steps:
       - name: Bootstrap deploy script

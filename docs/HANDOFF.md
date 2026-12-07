@@ -412,3 +412,10 @@ docker compose exec web python scripts/register_webhook.py
 [docs/CI_CD.md](CI_CD.md), [docs/LLM_HANDOFF.md](LLM_HANDOFF.md),
 [docs/OPS_BOOTSTRAP.md](OPS_BOOTSTRAP.md).
 ```
+
+## Щоденний звіт нових товарів (група «Контент»)
+- Код: `app/services/new_products_report.py`, команди — `app/telegram/group_router.py`, цикл стартує в `polling.py`.
+- У фідах SalesDrive немає дати створення, тому новизна визначається порівнянням знімків: усі `offer id` зберігаються append-only з часом першої появи в `data/new_products_state.json`. Перший знімок = baseline (не звітується).
+- О `NEW_PRODUCTS_REPORT_TIME` (типово 16:55, Київ) бот надсилає SKU, що з'явилися з моменту попереднього звіту. Гурт оновлюється раз на ~3 год — те, що потрапило у фід пізніше, піде в наступний звіт.
+- `.env`: `NEW_PRODUCTS_RETAIL_YML_URL`, `NEW_PRODUCTS_OPT_YML_URL` (репо публічне — тільки через `.env` / GitHub secrets), опційно `NEW_PRODUCTS_CHAT_ID`.
+- У групі: `/newskus_here` — зробити групу ціллю, `/newskus` — попередній перегляд, `/chatid` — ID чату. Доступ — `TELEGRAM_ALLOWED_USERS`.
