@@ -41,14 +41,15 @@ function Set-EnvFileValue {
     $lines = if (Test-Path $Path) { [System.IO.File]::ReadAllLines($Path) } else { @() }
     $prefix = "$Name="
     $found = $false
-    $updated = foreach ($line in $lines) {
+    # @() keeps an array even for a one-line file, so += appends a line, not text.
+    $updated = @(foreach ($line in $lines) {
         if ($line.StartsWith($prefix, [System.StringComparison]::Ordinal)) {
             $found = $true
             "$Name=$Value"
         } else {
             $line
         }
-    }
+    })
     if (-not $found) {
         $updated += "$Name=$Value"
     }
