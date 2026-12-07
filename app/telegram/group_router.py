@@ -3,6 +3,7 @@ Commands that work in groups (the main router is private-chat only).
 
   /chatid         — show this chat's id
   /newskus_here   — make this chat the target of the daily new-products report
+  /del           — reply to a bot message to delete it
   /newskus        — preview: new products since the last daily report (does not
                     move the daily window)
 
@@ -46,6 +47,28 @@ async def cmd_newskus_here(message: Message) -> None:
         f"{report.report_time().strftime('%H:%M')} надходитимуть SKU нових товарів "
         "(роздріб + гурт).\nПереглянути зараз: /newskus"
     )
+
+
+@router.message(Command("del"))
+async def cmd_delete(message: Message) -> None:
+    """Reply /del to one of the bot's own messages to delete it (and the command)."""
+    if not _is_allowed(message):
+        return
+    target = message.reply_to_message
+    me = await message.bot.me()
+    if target is None or target.from_user is None or target.from_user.id != me.id:
+        await message.reply("Відповідайте /del на повідомлення бота, яке треба видалити.")
+        return
+    try:
+        await message.bot.delete_message(message.chat.id, target.message_id)
+    except Exception as exc:
+        logger.warning("Delete of bot message failed: %s", exc)
+        await message.reply("⚠️ Не вдалося видалити (Telegram дозволяє лише протягом 48 год).")
+        return
+    try:  # removing the user's /del needs admin rights; skip silently otherwise
+        await message.delete()
+    except Exception:
+        pass
 
 
 @router.message(Command("newskus"))
