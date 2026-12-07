@@ -23,6 +23,27 @@ logger = get_logger(__name__)
 router = Router()
 
 
+GROUP_COMMANDS = [
+    ("newskus", "Нові картки зараз (роздріб + гурт)"),
+    ("del", "Видалити повідомлення бота (відповіддю на нього)"),
+    ("newskus_here", "Надсилати щоденний звіт у цей чат"),
+    ("chatid", "Показати ID чату"),
+]
+
+
+async def register_group_commands(bot) -> None:
+    """Show the group commands in the '/' menu of group chats (private menu unchanged)."""
+    from aiogram.types import BotCommand, BotCommandScopeAllGroupChats
+
+    try:
+        await bot.set_my_commands(
+            [BotCommand(command=c, description=d) for c, d in GROUP_COMMANDS],
+            scope=BotCommandScopeAllGroupChats(),
+        )
+    except Exception as exc:
+        logger.warning("Could not register group commands: %s", exc)
+
+
 def _is_allowed(message: Message) -> bool:
     allowed = settings.allowed_users
     user = message.from_user
