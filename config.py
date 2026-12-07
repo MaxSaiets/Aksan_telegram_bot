@@ -85,7 +85,8 @@ class Settings(BaseSettings):
     TEMP_VIDEO_DIR: str = Field(default="tmp/videos")
     LOG_LEVEL: str = Field(default="INFO")
 
-    model_config = {"env_file": ".env", "extra": "ignore"}
+    # .env.secrets (git-ignored, written by deploy.ps1 from GitHub secrets) overrides .env
+    model_config = {"env_file": (".env", str(Path(__file__).resolve().parent / ".env.secrets")), "extra": "ignore"}
 
     @property
     def temp_dir(self) -> Path:

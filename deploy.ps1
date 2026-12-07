@@ -58,16 +58,24 @@ function Set-EnvFileValue {
 }
 
 try {
-    $envFile = Join-Path $projectRoot '.env'
-    foreach ($name in @('GEMINI_API_KEY', 'NEW_PRODUCTS_RETAIL_YML_URL', 'NEW_PRODUCTS_OPT_YML_URL', 'NEW_PRODUCTS_CHAT_ID')) {
-        $value = [Environment]::GetEnvironmentVariable($name)
-        if (-not [string]::IsNullOrWhiteSpace($value)) {
-            Set-EnvFileValue -Path $envFile -Name $name -Value $value
-        }
-    }
+    Set-EnvFileValue -Path (Join-Path $projectRoot '.env') -Name 'GEMINI_API_KEY' -Value $env:GEMINI_API_KEY
 } catch {
     # Deployment must still recover the bot when the runner cannot edit the protected .env file.
-    Write-Warning "Could not update secrets in .env; keeping the server values unchanged."
+    Write-Warning "Could not update GEMINI_API_KEY in .env; keeping the server value unchanged."
+}
+
+# Feature secrets go to a separate git-ignored file the runner owns (the main
+# .env is protected); config.py loads it after .env.
+$secretsFile = Join-Path $projectRoot '.env.secrets'
+foreach ($name in @('NEW_PRODUCTS_RETAIL_YML_URL', 'NEW_PRODUCTS_OPT_YML_URL', 'NEW_PRODUCTS_CHAT_ID')) {
+    $value = [Environment]::GetEnvironmentVariable($name)
+    if ([string]::IsNullOrWhiteSpace($value)) { continue }
+    try {
+        Set-EnvFileValue -Path $secretsFile -Name $name -Value $value
+        Write-Host "Secret $name written to .env.secrets"
+    } catch {
+        Write-Warning "Could not write $name to .env.secrets: $($_.Exception.Message)"
+    }
 }
 
 Invoke-CheckedCommand -Name 'git remote configuration' -Command {
