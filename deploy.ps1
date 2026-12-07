@@ -54,7 +54,7 @@ function Set-EnvFileValue {
     }
 
     # Keep secrets out of logs and out of Git; .env is ignored by design.
-    [System.IO.File]::WriteAllLines($Path, [string[]]$updated, [System.Text.UTF8Encoding]::new($false))
+    [System.IO.File]::WriteAllLines($Path, [string[]]$updated, (New-Object System.Text.UTF8Encoding($false))  # PS 5.1-compatible)
 }
 
 try {
